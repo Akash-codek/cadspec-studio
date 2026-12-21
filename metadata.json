@@ -1,0 +1,6 @@
+{
+  "name": "CadSpec Studio",
+  "description": "Engineering CAD drawing analyzer extracting title blocks, multi-table BOMs, view-by-view dimensions, weight validation, searchable archive, and CSV/Excel exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
