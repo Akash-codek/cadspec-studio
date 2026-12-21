@@ -3,6 +3,8 @@ services:
     name: cadspec-studio
     runtime: node
     plan: free
+    branch: main
+    autoDeploy: true
     buildCommand: npm install --include=dev --legacy-peer-deps && npm run build
     startCommand: npx tsx server.ts
     healthCheckPath: /api/health
