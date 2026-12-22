@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1600px;
+      height: 900px;
+      background: radial-gradient(circle at 50% 30%, #0f172a 0%, #090d16 100%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 60px 100px;
+      position: relative;
+    }
+    /* Subtle grid background */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+    /* Mockup window */
+    .mockup {
+      width: 1400px;
+      height: 500px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+    }
+    .mockup-header {
+      height: 44px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 8px;
+      border-bottom: 1px solid #334155;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+    .mockup-title {
+      flex: 1;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+    .mockup-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      padding: 24px;
+      background: #090d16;
+    }
+    .pane {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    /* Lower third */
+    .lower-third {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      z-index: 10;
+    }
+    .info {
+      max-width: 1100px;
+    }
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3b82f6;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      font-size: 16px;
+      font-weight: 400;
+      color: #94a3b8;
+    }
+    .badge {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="mockup">
+    <div class="mockup-header">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <div class="mockup-title">CadSpec Studio — Engineering Drawing &amp; BOM Analyzer</div>
+    </div>
+    <div class="mockup-body">
+      <div class="pane">CAD Drawing Viewport</div>
+      <div class="pane">Extracted Structured Data &amp; Tables</div>
+    </div>
+  </div>
+
+  <div class="lower-third">
+    <div class="info">
+      <div class="eyebrow">PROFESSIONAL EXPORTS & SHARING</div>
+      <div class="title">One-Click CSV and Excel Workbooks</div>
+      <div class="subtitle">Export multi-sheet engineering workbooks (.xlsx) and clean CSV reports instantly.</div>
+    </div>
+    <div class="badge">05 / 05</div>
+  </div>
+</body>
+</html>

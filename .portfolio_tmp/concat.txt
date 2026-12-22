@@ -1,0 +1,9 @@
+file '/app/applet/.portfolio_tmp/slide_1.png'
+duration 4
+file '/app/applet/.portfolio_tmp/slide_2.png'
+duration 4
+file '/app/applet/.portfolio_tmp/slide_3.png'
+duration 4
+file '/app/applet/.portfolio_tmp/slide_4.png'
+duration 4
+file '/app/applet/.portfolio_tmp/slide_4.png'

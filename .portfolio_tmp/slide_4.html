@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1600px;
+      height: 900px;
+      background: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #0f172a;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px 80px;
+    }
+    .app-window {
+      width: 1440px;
+      height: 560px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-header {
+      height: 48px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .logo { font-weight: 700; font-size: 15px; color: #0f172a; }
+    .app-body {
+      flex: 1;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      padding: 32px;
+      align-items: center;
+      justify-content: center;
+    }
+    .dropzone {
+      width: 600px;
+      background: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 48px;
+      text-align: center;
+    }
+    .dropzone-title { font-weight: 600; font-size: 16px; color: #0f172a; margin-bottom: 6px; }
+    .dropzone-sub { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+    .btn { background: #0f172a; color: #ffffff; font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 6px; display: inline-block; }
+
+    /* Lower third */
+    .lower-third {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-top: 10px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2563eb;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: #64748b;
+    }
+    .badge {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 16px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-window">
+    <div class="app-header">
+      <div class="logo">CadSpec Studio</div>
+      <div style="font-size: 12px; color: #64748b; font-family: monospace;">v2.5 Production</div>
+    </div>
+    <div class="app-body">
+      <div class="dropzone">
+        <div class="dropzone-title">Export to Excel, CSV, or Copy All</div>
+        <div class="dropzone-sub">One-click spreadsheet & data exports</div>
+        <div class="btn">Export Data</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lower-third">
+    <div>
+      <div class="eyebrow">PROFESSIONAL EXPORTS & SHARING</div>
+      <div class="title">One-Click Copy All, Excel & CSV Export</div>
+      <div class="subtitle">Instantly export structured data tables for downstream engineering workflows.</div>
+    </div>
+    <div class="badge">04 / 04</div>
+  </div>
+</body>
+</html>

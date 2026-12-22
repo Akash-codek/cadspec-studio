@@ -1,0 +1,57 @@
+<svg width="1600" height="900" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="1600" height="900" fill="url(#bg)" />
+  
+  <!-- Subtle grid pattern -->
+  <g stroke="#ffffff" stroke-opacity="0.03" stroke-width="1">
+    <path d="M0 150 H1600 M0 300 H1600 M0 450 H1600 M0 600 H1600 M0 750 H1600" />
+    <path d="M320 0 V900 M640 0 V900 M960 0 V900 M1280 0 V900" />
+  </g>
+
+  <!-- Central Mockup Window Frame -->
+  <g transform="translate(100, 80)">
+    <rect width="1400" height="560" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2" />
+    <!-- Window Titlebar -->
+    <rect width="1400" height="44" rx="12" fill="#1e293b" />
+    <circle cx="28" cy="22" r="6" fill="#ef4444" />
+    <circle cx="48" cy="22" r="6" fill="#f59e0b" />
+    <circle cx="68" cy="22" r="6" fill="#10b981" />
+    <text x="700" y="27" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600" fill="#94a3b8" text-anchor="middle">CadSpec Studio — Engineering Drawing &amp; BOM Analyzer</text>
+    
+    <!-- Window Content Placeholder -->
+    <rect x="40" y="74" width="420" height="446" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1" />
+    <text x="250" y="280" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="600" fill="#64748b" text-anchor="middle">CAD Drawing Viewport</text>
+
+    <rect x="480" y="74" width="880" height="446" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1" />
+    <text x="920" y="280" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="600" fill="#64748b" text-anchor="middle">Extracted Structured Data Tables</text>
+  </g>
+
+  <!-- Bottom Lower-Third Banner -->
+  <rect x="0" y="680" width="1600" height="220" fill="#090d16" opacity="0.95" />
+  <line x1="0" y1="680" x2="1600" y2="680" stroke="#1e293b" stroke-width="2" />
+
+  <!-- Eyebrow -->
+  <text x="100" y="728" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#3b82f6" letter-spacing="2">AI TITLE BLOCK EXTRACTION</text>
+
+  <!-- Title -->
+  <text x="100" y="774" font-family="Plus Jakarta Sans, sans-serif" font-size="32" font-weight="700" fill="#ffffff">Instant Title Block & Revision Analysis</text>
+
+  <!-- Subtitle -->
+  <text x="100" y="816" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="400" fill="#94a3b8">Extracts drawing number, revision code, and title block metadata with high precision.</text>
+
+  <!-- Slide Counter Badge -->
+  <g transform="translate(1380, 750)">
+    <rect width="120" height="50" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1" />
+    <text x="60" y="31" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle">02 / 05</text>
+  </g>
+</svg>
