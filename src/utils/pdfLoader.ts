@@ -58,10 +58,12 @@ async function loadFirstPdfPage(file: File): Promise<LoadedDrawing> {
   }
 
   return {
-    dataUrl: canvas.toDataURL('image/png'),
+    dataUrl: canvas.toDataURL('image/jpeg', 0.88),
     embeddedText,
   };
 }
+
+const MAX_RAW_IMAGE_DATA_URL_CHARS = 2 * 1024 * 1024;
 
 async function loadImageFile(file: File): Promise<LoadedDrawing> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -75,11 +77,11 @@ async function loadImageFile(file: File): Promise<LoadedDrawing> {
     const img = new Image();
     img.onload = () => {
       const maxSide = Math.max(img.naturalWidth, img.naturalHeight, 1);
-      if (maxSide <= 2800) {
+      if (maxSide <= 2800 && dataUrl.length <= MAX_RAW_IMAGE_DATA_URL_CHARS) {
         resolve(dataUrl);
         return;
       }
-      const scale = 2800 / maxSide;
+      const scale = Math.min(1, 2400 / maxSide);
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(img.naturalWidth * scale);
       canvas.height = Math.round(img.naturalHeight * scale);
@@ -91,7 +93,7 @@ async function loadImageFile(file: File): Promise<LoadedDrawing> {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL('image/png'));
+      resolve(canvas.toDataURL('image/jpeg', 0.88));
     };
     img.onerror = () => reject(new Error('Failed to decode image file.'));
     img.src = dataUrl;

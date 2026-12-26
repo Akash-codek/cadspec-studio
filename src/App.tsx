@@ -92,12 +92,14 @@ async function extractSingleFile(file: File): Promise<{
 }> {
   const { dataUrl: imageDataUrl, embeddedText } = await loadDrawingFile(file);
 
+  const detectedMime = /^data:(image\/[a-zA-Z0-9+.-]+);base64,/.exec(imageDataUrl)?.[1] || 'image/jpeg';
+
   const response = await fetch('/api/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       imageBase64: imageDataUrl,
-      mimeType: 'image/png',
+      mimeType: detectedMime,
       extractedText: embeddedText,
     }),
   });
