@@ -25,7 +25,16 @@ app.use(express.json({ limit: '50mb' }));
 interface AnalyzeRequestBody {
   imageBase64?: string;
   mimeType?: string;
+  titleBlockCropBase64?: string;
+  cropMimeType?: string;
   extractedText?: string;
+}
+
+interface TitleBlockBox {
+  ymin: number;
+  xmin: number;
+  ymax: number;
+  xmax: number;
 }
 
 const drawingInfoSchema = {
@@ -33,19 +42,47 @@ const drawingInfoSchema = {
   properties: {
     drawingNumber: {
       type: 'string',
-      description: 'Exact drawing number from the title block (e.g., DWG-1042, A-201, 4500-B-01). Empty string if not found.',
+      description: 'Exact drawing number / sheet number from the title block (e.g., DWG-1042, A-201, 4500-B-01). Preserve hyphens, prefixes, and leading zeros verbatim. Empty string if not found.',
     },
     revisionNumber: {
       type: 'string',
-      description: 'Latest revision number or letter from the title block or revision table (e.g., 0, 1, A, R2). Empty string if not found.',
+      description: 'Latest revision number or letter from the title block or revision history table (e.g., 0, 1, A, R2). Empty string if not found.',
     },
     drawingName: {
       type: 'string',
-      description: 'Main drawing title or name from the title block. Empty string if not found.',
+      description: 'Main drawing title or description from the title block. Empty string if not found.',
+    },
+    titleBlockBox: {
+      type: 'object',
+      description: 'Tight bounding box around the title block region on the FIRST (full-sheet) image where drawingNumber, revisionNumber, and drawingName are located, using normalized coordinates 0 to 1000.',
+      properties: {
+        ymin: { type: 'number', description: 'Top edge (0-1000).' },
+        xmin: { type: 'number', description: 'Left edge (0-1000).' },
+        ymax: { type: 'number', description: 'Bottom edge (0-1000).' },
+        xmax: { type: 'number', description: 'Right edge (0-1000).' },
+      },
+      required: ['ymin', 'xmin', 'ymax', 'xmax'],
     },
   },
   required: ['drawingNumber', 'revisionNumber', 'drawingName'],
 };
+
+function sanitizeBox(raw: unknown): TitleBlockBox | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const b = raw as Partial<Record<'ymin' | 'xmin' | 'ymax' | 'xmax', unknown>>;
+  const ymin = Number(b.ymin);
+  const xmin = Number(b.xmin);
+  const ymax = Number(b.ymax);
+  const xmax = Number(b.xmax);
+  if (![ymin, xmin, ymax, xmax].every((n) => Number.isFinite(n))) return null;
+  const clamp = (n: number) => Math.max(0, Math.min(1000, Math.round(n)));
+  const cYmin = clamp(ymin);
+  const cXmin = clamp(xmin);
+  const cYmax = clamp(ymax);
+  const cXmax = clamp(xmax);
+  if (cYmax - cYmin < 20 || cXmax - cXmin < 20) return null;
+  return { ymin: cYmin, xmin: cXmin, ymax: cYmax, xmax: cXmax };
+}
 
 function stripDataUrlPrefix(input: string): { base64: string; detectedMime?: string } {
   const match = /^data:(image\/[a-zA-Z0-9+.\-]+);base64,(.+)$/s.exec(input.trim());
@@ -113,8 +150,43 @@ function sleep(ms: number): Promise<void> {
 async function analyzeWithRetry(params: {
   mimeType: string;
   base64: string;
+  crop?: { mimeType: string; base64: string };
   prompt: string;
 }) {
+  const inputBlocks: Array<
+    | { type: 'image'; mime_type: string; data: string }
+    | { type: 'text'; text: string }
+  > = [
+    {
+      type: 'text',
+      text: 'Image 1 — Full CAD drawing sheet (use this for overall layout and titleBlockBox coordinates 0-1000):',
+    },
+    {
+      type: 'image',
+      mime_type: params.mimeType,
+      data: params.base64,
+    },
+  ];
+
+  if (params.crop) {
+    inputBlocks.push(
+      {
+        type: 'text',
+        text: 'Image 2 — Zoomed high-resolution crop of the bottom-right corner of Image 1 (use this to verify tiny characters accurately):',
+      },
+      {
+        type: 'image',
+        mime_type: params.crop.mimeType,
+        data: params.crop.base64,
+      }
+    );
+  }
+
+  inputBlocks.push({
+    type: 'text',
+    text: params.prompt,
+  });
+
   let lastError: unknown;
   for (let attempt = 1; attempt <= MAX_ANALYZE_ATTEMPTS; attempt++) {
     try {
@@ -125,18 +197,8 @@ async function analyzeWithRetry(params: {
         {
           model: MODEL_NAME,
           system_instruction:
-            'Extract only drawingNumber, revisionNumber, and drawingName from the CAD drawing title block.',
-          input: [
-            {
-              type: 'image',
-              mime_type: params.mimeType,
-              data: params.base64,
-            },
-            {
-              type: 'text',
-              text: params.prompt,
-            },
-          ],
+            'You are a CAD engineering drawing title-block reader. Extract drawingNumber, revisionNumber, drawingName, and titleBlockBox accurately. Never invent missing values.',
+          input: inputBlocks,
           response_format: {
             type: 'text',
             mime_type: 'application/json',
@@ -171,6 +233,8 @@ async function analyzeWithRetry(params: {
 function formatGeminiError(err: unknown): { status: number; message: string } {
   const raw = getErrorSummary(err);
   const status = getErrorStatus(err);
+  const lower = raw.toLowerCase();
+
   if (
     status === 401 ||
     status === 403 ||
@@ -181,42 +245,54 @@ function formatGeminiError(err: unknown): { status: number; message: string } {
   ) {
     return {
       status: 403,
-      message: 'API authentication failed. Please check your GEMINI_API_KEY environment variable.',
+      message: 'API authentication failed. Check the GEMINI_API_KEY configuration on the server.',
     };
   }
   if (status === 429 || raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
     return {
       status: 429,
-      message: 'Rate limit reached. Please wait a moment and try again.',
+      message: 'Rate limit reached (too many requests at once). Wait a few seconds and click Retry.',
     };
   }
   if (status === 404 || raw.includes('NOT_FOUND') || raw.includes('404')) {
     return {
       status: 404,
-      message: `Model "${MODEL_NAME}" is not available.`,
+      message: `Analysis model "${MODEL_NAME}" is not available on this server.`,
     };
   }
-  const lower = raw.toLowerCase();
+  if (status === 413 || lower.includes('payload too large') || lower.includes('request entity too large')) {
+    return {
+      status: 413,
+      message: 'This drawing file is too large to analyze. Try a lower-resolution export.',
+    };
+  }
   if (
     lower.includes('unusable') ||
     lower.includes('unable to make request') ||
     lower.includes('fetch failed') ||
-    lower.includes('econnreset')
+    lower.includes('econnreset') ||
+    lower.includes('socket hang up')
   ) {
     return {
       status: 502,
-      message: 'Temporary connection error while contacting the analysis service. Please retry this file.',
+      message: 'Connection dropped while reading this drawing. Click Retry to try again.',
     };
   }
   if (lower.includes('timed out') || lower.includes('timeout')) {
     return {
       status: 504,
-      message: 'The analysis request timed out. Please retry this file.',
+      message: 'Reading this drawing took too long and timed out. Click Retry to try again.',
+    };
+  }
+  if (lower.includes('empty response') || lower.includes('json')) {
+    return {
+      status: 502,
+      message: 'The page could not be read reliably (blank, blurry, or unreadable text). View it or click Retry.',
     };
   }
   return {
     status: 500,
-    message: raw || 'Failed to read drawing details.',
+    message: 'Could not extract details from this drawing. View the page to check readability, or click Retry.',
   };
 }
 
@@ -235,7 +311,7 @@ app.post('/api/analyze', async (req: Request, res: Response) => {
 
     const body = (req.body ?? {}) as AnalyzeRequestBody;
     if (!body.imageBase64 || typeof body.imageBase64 !== 'string') {
-      res.status(400).json({ error: 'Missing drawing image data.' });
+      res.status(400).json({ error: 'Missing drawing image data. Please upload the file again.' });
       return;
     }
 
@@ -246,26 +322,43 @@ app.post('/api/analyze', async (req: Request, res: Response) => {
       return;
     }
     if (!stripped.base64 || stripped.base64.length > MAX_IMAGE_BASE64_CHARS) {
-      res.status(400).json({ error: 'Drawing image is too large.' });
+      res.status(400).json({ error: 'This drawing image is too large to analyze. Try a smaller file.' });
       return;
+    }
+
+    let crop: { mimeType: string; base64: string } | undefined;
+    if (body.titleBlockCropBase64 && typeof body.titleBlockCropBase64 === 'string') {
+      const strippedCrop = stripDataUrlPrefix(body.titleBlockCropBase64);
+      const cropMimeType = (strippedCrop.detectedMime || body.cropMimeType || 'image/jpeg').toLowerCase();
+      if (
+        ALLOWED_MIME_TYPES.has(cropMimeType) &&
+        strippedCrop.base64 &&
+        strippedCrop.base64.length <= MAX_IMAGE_BASE64_CHARS
+      ) {
+        crop = { mimeType: cropMimeType, base64: strippedCrop.base64 };
+      }
     }
 
     const extractedText = typeof body.extractedText === 'string'
       ? body.extractedText.slice(0, MAX_EXTRACTED_TEXT_CHARS)
       : '';
 
-    const prompt = `Look closely at the title block (usually in the bottom-right corner or along the right edge) of this CAD engineering drawing and extract ONLY these 3 fields:
-1. drawingNumber: The exact drawing number / sheet number.
-2. revisionNumber: The latest revision code or number (check both the title block and the revision history table for the latest entry).
-3. drawingName: The main drawing title or description.
+    const prompt = `Extract ONLY these fields from the CAD engineering drawing title block:
+1. drawingNumber: Exact drawing number / sheet identifier. Keep hyphens, slashes, prefixes, and leading zeros verbatim. Do NOT confuse project numbers, job numbers, customer PO numbers, or individual part/item numbers with the drawing number.
+2. revisionNumber: The LATEST revision code/number. Check BOTH the title block REV field AND the revision history table — if the revision table has multiple rows, pick the latest/highest revision entry.
+3. drawingName: Main drawing title or description from the title block (omit unrelated labels like "TITLE:", sheet size, or scale).
+4. titleBlockBox: Tight bounding box { ymin, xmin, ymax, xmax } normalized from 0 to 1000 on IMAGE 1 (the FULL sheet) covering the title block where these 3 values appear.
 
-If a field is missing or unreadable, return "". Do not invent values.${
+Accuracy rules:
+- Use the zoomed Image 2 crop (if provided) and the PDF reference text (if provided) to double-check every character (watch out for 0 vs O, 8 vs B, 1 vs I/l, 5 vs S).
+- If a field is genuinely missing or completely unreadable, return "". Do not guess or invent values.${
       extractedText ? `\n\nReference text extracted from the PDF:\n${extractedText}` : ''
     }`;
 
     const interaction = await analyzeWithRetry({
       mimeType,
       base64: stripped.base64,
+      crop,
       prompt,
     });
 
@@ -283,12 +376,14 @@ If a field is missing or unreadable, return "". Do not invent values.${
       drawingNumber?: string;
       revisionNumber?: string;
       drawingName?: string;
+      titleBlockBox?: unknown;
     };
 
     res.json({
       drawingNumber: String(parsed.drawingNumber ?? '').trim(),
       revisionNumber: String(parsed.revisionNumber ?? '').trim(),
       drawingName: String(parsed.drawingName ?? '').trim(),
+      titleBlockBox: sanitizeBox(parsed.titleBlockBox),
     });
   } catch (err) {
     const formatted = formatGeminiError(err);
